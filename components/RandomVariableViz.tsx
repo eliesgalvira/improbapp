@@ -96,6 +96,25 @@ interface PresetConfig {
   uniB: number;
 }
 
+const INITIAL_PRESET: PresetConfig = {
+  type: "none",
+  binN: 5,
+  binP: 0.5,
+  gaussMean: 0,
+  gaussStdDev: 1,
+  uniA: 1,
+  uniB: 4,
+};
+
+const INITIAL_PRESET_INPUT_TEXT = {
+  binN: String(INITIAL_PRESET.binN),
+  binP: String(INITIAL_PRESET.binP),
+  gaussMean: String(INITIAL_PRESET.gaussMean),
+  gaussStdDev: String(INITIAL_PRESET.gaussStdDev),
+  uniA: String(INITIAL_PRESET.uniA),
+  uniB: String(INITIAL_PRESET.uniB),
+};
+
 function binomialCoeff(n: number, k: number): number {
   if (k < 0 || k > n) return 0;
   if (k === 0 || k === n) return 1;
@@ -381,23 +400,8 @@ export function RandomVariableViz() {
   const [isSampling, setIsSampling] = useState(false);
   const [sampleDots, setSampleDots] = useState<SampleDot[]>([]);
   const [fallSpeed, setFallSpeed] = useState(1.5);
-  const [preset, setPreset] = useState<PresetConfig>({
-    type: "none",
-    binN: 5,
-    binP: 0.5,
-    gaussMean: 0,
-    gaussStdDev: 1,
-    uniA: 1,
-    uniB: 4,
-  });
-  const [presetInputText, setPresetInputText] = useState({
-    binN: "5",
-    binP: "0.5",
-    gaussMean: "0",
-    gaussStdDev: "1",
-    uniA: "1",
-    uniB: "4",
-  });
+  const [preset, setPreset] = useState<PresetConfig>(INITIAL_PRESET);
+  const [presetInputText, setPresetInputText] = useState(INITIAL_PRESET_INPUT_TEXT);
 
   const samplingRef = useRef(false);
   const fallSpeedRef = useRef(fallSpeed);
@@ -661,21 +665,14 @@ export function RandomVariableViz() {
     setSelectedHexes(new Set());
     resetSamplingState();
     setInputValue("");
-    setPreset((prev) => ({ ...prev, type: "none" }));
-    setPresetInputText({
-      binN: "5",
-      binP: "0.5",
-      gaussMean: "0",
-      gaussStdDev: "1",
-      uniA: "1",
-      uniB: "4",
-    });
+    setPreset(INITIAL_PRESET);
+    setPresetInputText(INITIAL_PRESET_INPUT_TEXT);
   }, [resetSamplingState]);
 
   const assignedCount = groups.reduce((sum, group) => sum + group.hexes.size, 0);
   const unassignedCount = totalHexes - assignedCount;
-  const gaussianStdDevInvalid = preset.gaussStdDev <= 0;
-  const uniformRangeInvalid = preset.uniA > preset.uniB;
+  const gaussianStdDevInvalid = preset.type === "gaussian" && preset.gaussStdDev <= 0;
+  const uniformRangeInvalid = preset.type === "uniform" && preset.uniA > preset.uniB;
 
   return (
     <div className="flex flex-col gap-8">
